@@ -10,3 +10,4 @@ runs/
 .vscode/
 bin/
 src/generated/resources/.cache/
+libs/

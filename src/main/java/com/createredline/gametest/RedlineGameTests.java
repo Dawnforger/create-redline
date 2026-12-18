@@ -2,6 +2,12 @@ package com.createredline.gametest;
 
 import com.createredline.CreateRedline;
 import com.createredline.config.RedlineConfig;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import net.createmod.catnip.animation.LerpedFloat;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModList;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -224,6 +230,46 @@ public class RedlineGameTests {
             helper.setBlock(pos, block);
             helper.assertTrue(helper.getBlockEntity(pos) != null, "no block entity for " + block);
             pos = pos.east(2);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aeroworksGyroUncaps(GameTestHelper helper) throws ReflectiveOperationException {
+        // Aeroworks is only present when libs/runtime has it (see setupLibs), so this goes through reflection.
+        if (!ModList.get().isLoaded("aeroworks")) {
+            helper.succeed();
+            return;
+        }
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("aeroworks", "gyroscope")));
+        Object gyro = helper.getBlockEntity(pos);
+        Field speedField = gyro.getClass().getDeclaredField("effectiveSpeed");
+        speedField.setAccessible(true);
+        ((LerpedFloat) speedField.get(gyro)).startWithValue(1024);
+        Method rpmScale = gyro.getClass().getMethod("currentRpmScale");
+        double referenceRpm = (double) Class.forName("com.mred231.aeroworks.Config").getMethod("gyroscopeReferenceRpm").invoke(null);
+
+        Class<?> controller = Class.forName("com.mred231.aeroworks.content.gyroscope.GyroscopeController");
+        Method computeGains = controller.getDeclaredMethod("computeGains", double.class, double.class, double.class);
+        computeGains.setAccessible(true);
+        Method gainScale = Class.forName("com.mred231.aeroworks.content.gyroscope.GyroscopeController$Gains").getDeclaredMethod("scale");
+        gainScale.setAccessible(true);
+
+        ModConfigSpec.BooleanValue uncap = RedlineConfig.SERVER.uncapMachineSpeeds;
+        boolean before = uncap.get();
+        try {
+            uncap.set(false);
+            helper.assertTrue((double) rpmScale.invoke(gyro) == 1.0, "capped gyro should stop at 1.0");
+            uncap.set(true);
+            double scale = (double) rpmScale.invoke(gyro);
+            helper.assertTrue(Math.abs(scale - 1024 / referenceRpm) < 1e-6, "uncapped gyro scale should be rpm/reference, got " + scale);
+            double strong = (double) gainScale.invoke(computeGains.invoke(null, 1000.0, 20000.0, 4.0));
+            double weak = (double) gainScale.invoke(computeGains.invoke(null, 1000.0, 20000.0, 0.5));
+            helper.assertTrue(strong == 1.0, "gain scale must not pass 1, got " + strong);
+            helper.assertTrue(weak == 0.5, "gain scale below 1 must be unchanged, got " + weak);
+        } finally {
+            uncap.set(before);
         }
         helper.succeed();
     }

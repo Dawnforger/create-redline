@@ -67,7 +67,9 @@ public final class RedlineConfig {
                     .comment("Create's machines run at any network speed, but most stop working faster somewhere around",
                             "250-512 RPM. If true, the press, deployer, mechanical crafter, mechanical arm, saw and crushing",
                             "wheels keep speeding up until they finish a step every tick. Speeds below Create's limits are",
-                            "unaffected. Pistons, gantries and pulleys stay capped: faster contraptions clip through blocks.")
+                            "unaffected. Pistons, gantries and pulleys stay capped: faster contraptions clip through blocks.",
+                            "With Create: Aeroworks, a gyroscope above its reference RPM counts as several gyros toward its",
+                            "ship's stabilization capacity. Its control strength stays at Aeroworks' tuned maximum.")
                     .define("uncapSpeeds", false);
             b.pop();
 

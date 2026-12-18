@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.createredline.mixin.compat",
+  "plugin": "com.createredline.mixin.compat.CompatMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "aeroworks.GyroscopeBlockEntityMixin",
+    "aeroworks.GyroscopeControllerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

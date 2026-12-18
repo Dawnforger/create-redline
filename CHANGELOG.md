@@ -3,6 +3,10 @@
   Mechanical Crafter, Mechanical Arm, Mechanical Saw and Crushing Wheels keep getting faster above Create's built-in
   limits (about 250-512 RPM, 3,072 for the saw) until they finish one step every tick. Slower machines behave
   exactly as before. Pistons, gantries and pulleys keep their limit, since faster contraptions clip through blocks.
+- With [Create: Aeroworks](https://modrinth.com/project/create-aeroworks) installed, the same option lets a
+  gyroscope spinning above Aeroworks' reference RPM (256 by default) count as several gyros: one at 1,024 RPM
+  covers as much ship as four at 256. Stress cost per RPM is unchanged, and stabilization never gets stiffer than
+  Aeroworks' full strength. The ship just needs fewer gyro blocks.
 
 ## 0.1.4
 - Speedometers and stressometers now work with tiered parts. They attach to tiered cogs, shafts and gearboxes

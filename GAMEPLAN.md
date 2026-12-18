@@ -139,6 +139,15 @@ own limits nothing changes. Not touched: the Mixer (its cycle is a fixed ~40-tic
 `fanRotationArgmax` config already covers it), and pistons/gantries/pulleys (0.49 blocks/tick keeps contraption
 collision working). Going past one step per tick would mean batching recipes, which we don't do.
 
+Compat (`mixin/compat/<modid>/*`, `create_redline.compat.mixins.json`): `CompatMixinPlugin` applies a mixin only
+when the mod named by its package is loaded. Targets are named by string, so nothing compiles against those mods,
+and `defaultRequire` is 0 so an update to them disables the compat instead of crashing the game.
+- **Aeroworks gyroscope**: with `uncapSpeeds`, its strength `min(rpm / referenceRpm, 1)` loses the 1 cap, so fast
+  gyros add capacity. The controller's gain scale is held at 1 or below (PD gains, feed-forward, yaw damping stay
+  at Aeroworks' tuning), and the tooltip stops calling a full-capacity fleet "underpowered".
+- Local testing: `./gradlew setupLibs -PpackMods="<instance>/mods"` copies Aeroworks and Sable into `libs/runtime/`
+  (gitignored) for dev runs and game tests; without them `aeroworksGyroUncaps` passes without running (as on CI).
+
 ---
 
 ## 2. Code map
@@ -155,6 +164,7 @@ src/main/java/com/createredline/
     RotationPropagatorMixin     raise global ceiling; veto illegal links
     KineticBlockEntityMixin     per-BE speed check on setSpeed
     machine/*                   machines.uncapSpeeds: raise Create's per-machine speed limits
+    compat/<modid>/*            optional mod compat, gated by CompatMixinPlugin (aeroworks: gyroscope)
   content/shaft|cog|gearbox     thin subclasses of Create's blocks; reuse Create BEs/renderers/visuals
   content/turbine               SteamRedlinerBlock / BlockEntity / Renderer
   registry/                     ModBlocks, ModBlockEntities, ModCreativeTab

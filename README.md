@@ -28,5 +28,7 @@ under that direction. The project logo was also made with AI tools.
 - Create's art assets are All Rights Reserved and none are included. The tier colours are generated when the game
   loads, by recolouring the textures from *your* installed Create with Minecraft's `paletted_permutations` atlas
   source. The mod ships only colour palettes (`tools/gen_tier_palettes.py`).
+- Optional compat with [Create: Aeroworks](https://modrinth.com/project/create-aeroworks) by mred231 (MIT code).
+  Redline contains none of its code or assets and works without it.
 - Allthemodium, Vibranium and Unobtainium are materials from the [Allthemodium](https://github.com/AllTheMods/Allthemodium)
   mod by the All The Mods team. This mod only refers to their ingot tags and contains none of their code or assets.

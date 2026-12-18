@@ -68,6 +68,11 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
     implementation "net.createmod.ponder:ponder-neoforge:${ponder_version}"
@@ -79,6 +84,11 @@ dependencies {
     // loaded solely by the viewer's own plugin discovery, so neither mod is needed at runtime.
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+
+    // libs/runtime/ optionally holds Aeroworks and Sable (see setupLibs) so dev runs and game tests cover the
+    // Aeroworks compat. Empty on CI, where that test passes without running. Nothing compiles against them: the compat
+    // mixins name their targets by string.
+    localRuntime fileTree(dir: 'libs/runtime', include: ['*.jar'])
 
     // Allthemodium in the dev client so the ingots/recipes exist while testing.
     // runtimeOnly "curse.maven:allthemodium-364466:${allthemodium_curse_file_id}"
@@ -101,6 +111,28 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Optional dev setup: copies the compat mods dev runs use out of a modpack's mods folder.
+//   ./gradlew setupLibs -PpackMods="/path/to/instance/mods"
+// libs/runtime/ gets Aeroworks and Sable. Not committed: they aren't ours to redistribute.
+var packMods = providers.gradleProperty('packMods')
+tasks.register('setupLibs') {
+    group = 'setup'
+    description = 'Copies the compat mods dev runs use from -PpackMods=<mods folder>'
+    notCompatibleWithConfigurationCache('one-off setup task')
+    doLast {
+        if (!packMods.isPresent()) throw new GradleException('Pass the mods folder: ./gradlew setupLibs -PpackMods="/path/to/mods"')
+        File mods = file(packMods.get())
+        def find = { String prefix ->
+            File match = mods.listFiles()?.find { it.name.startsWith(prefix) && it.name.endsWith('.jar') }
+            if (match == null) throw new GradleException("No ${prefix}*.jar in ${mods}")
+            match
+        }
+        def jars = ['aeroworks-', 'sable-neoforge-'].collect(find)
+        copy { from jars; into 'libs/runtime' }
+        println "Copied ${jars*.name.join(', ')} into libs/runtime/"
+    }
+}
 
 // Release to CurseForge / Modrinth: `./gradlew publishMods`, run by .github/workflows/release.yml on a v* tag.
 // Each platform is enabled only when its project id is set, so CurseForge can go live before Modrinth.
