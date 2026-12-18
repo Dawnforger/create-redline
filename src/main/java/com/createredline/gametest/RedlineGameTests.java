@@ -1,6 +1,10 @@
 package com.createredline.gametest;
 
 import com.createredline.CreateRedline;
+import com.createredline.config.RedlineConfig;
+import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
+import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import com.createredline.content.turbine.SteamRedlinerBlock;
 import com.createredline.content.turbine.SteamRedlinerBlockEntity;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
@@ -177,6 +181,51 @@ public class RedlineGameTests {
             helper.assertTrue(speedAt(helper, press) == 1024, "press should run at 1024 rpm, got " + speedAt(helper, press));
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void uncappedMachinesKeepSpeedingUp(GameTestHelper helper) {
+        // Speeds set directly: only the machines' own speed math is under test here, not propagation.
+        BlockPos pressPos = new BlockPos(1, 1, 1), crafterPos = new BlockPos(3, 1, 1);
+        helper.setBlock(pressPos, AllBlocks.MECHANICAL_PRESS.getDefaultState());
+        helper.setBlock(crafterPos, AllBlocks.MECHANICAL_CRAFTER.getDefaultState());
+        MechanicalPressBlockEntity press = (MechanicalPressBlockEntity) helper.getBlockEntity(pressPos);
+        MechanicalCrafterBlockEntity crafter = (MechanicalCrafterBlockEntity) helper.getBlockEntity(crafterPos);
+
+        ModConfigSpec.BooleanValue uncap = RedlineConfig.SERVER.uncapMachineSpeeds;
+        boolean before = uncap.get();
+        try {
+            uncap.set(false);
+            press.setSpeed(1024);
+            crafter.setSpeed(1024);
+            helper.assertTrue(press.pressingBehaviour.getRunningTickSpeed() == 60, "capped press should stay at 60");
+            helper.assertTrue(crafter.getCountDownSpeed() == 250, "capped crafter should stay at 250");
+
+            uncap.set(true);
+            helper.assertTrue(press.pressingBehaviour.getRunningTickSpeed() == 119,
+                    "press at 1024 rpm should run at 119, got " + press.pressingBehaviour.getRunningTickSpeed());
+            helper.assertTrue(crafter.getCountDownSpeed() == 1024, "crafter at 1024 rpm should count down by 1024");
+            press.setSpeed(16384);
+            crafter.setSpeed(16384);
+            helper.assertTrue(press.pressingBehaviour.getRunningTickSpeed() == 121, "press should top out at 121");
+            helper.assertTrue(crafter.getCountDownSpeed() == 2000, "crafter should top out at 2000");
+            press.setSpeed(128);
+            crafter.setSpeed(128);
+            helper.assertTrue(press.pressingBehaviour.getRunningTickSpeed() == 15, "slow press must be unchanged");
+            helper.assertTrue(crafter.getCountDownSpeed() == 128, "slow crafter must be unchanged");
+        } finally {
+            uncap.set(before);
+        }
+
+        // The other uncap mixins sit inside tick(); placing their blocks at least loads (and so mixes) each class.
+        BlockPos pos = new BlockPos(5, 1, 1);
+        for (Block block : new Block[] {AllBlocks.DEPLOYER.get(), AllBlocks.MECHANICAL_ARM.get(),
+                AllBlocks.MECHANICAL_SAW.get(), AllBlocks.CRUSHING_WHEEL_CONTROLLER.get()}) {
+            helper.setBlock(pos, block);
+            helper.assertTrue(helper.getBlockEntity(pos) != null, "no block entity for " + block);
+            pos = pos.east(2);
+        }
+        helper.succeed();
     }
 
     /** Gauge with its shaft along X. */

@@ -132,6 +132,13 @@ how much faster it processes (from the Create 6.0.11 source):
 Deployer, Arm, Crafter and Fan stop at about 256; Press and Mixer at 512; Saw at 3,072; Millstone at 8,192;
 Drill depends on block hardness; Pump has no limit.
 
+With `machines.uncapSpeeds=true` (server config, default off), `mixin/machine/*` raise those limits so the
+Press, Deployer, Crafter, Arm, Saw and Crushing Wheels keep speeding up until a step takes one tick: Press ~1,040,
+Deployer 500, Arm 1,024, Crafter 2,000, Saw and Crushing Wheels whatever the recipe length allows. Below Create's
+own limits nothing changes. Not touched: the Mixer (its cycle is a fixed ~40-tick animation), the Fan (Create's
+`fanRotationArgmax` config already covers it), and pistons/gantries/pulleys (0.49 blocks/tick keeps contraption
+collision working). Going past one step per tick would mean batching recipes, which we don't do.
+
 ---
 
 ## 2. Code map
@@ -147,6 +154,7 @@ src/main/java/com/createredline/
   mixin/
     RotationPropagatorMixin     raise global ceiling; veto illegal links
     KineticBlockEntityMixin     per-BE speed check on setSpeed
+    machine/*                   machines.uncapSpeeds: raise Create's per-machine speed limits
   content/shaft|cog|gearbox     thin subclasses of Create's blocks; reuse Create BEs/renderers/visuals
   content/turbine               SteamRedlinerBlock / BlockEntity / Renderer
   registry/                     ModBlocks, ModBlockEntities, ModCreativeTab

@@ -27,6 +27,11 @@ public final class RedlineConfig {
         return SERVER_SPEC.isLoaded() ? SERVER.beltMaxItemRpm.get() : 256;
     }
 
+    /** Same guard as above: machines also tick in Ponder scenes, where there is no server config. */
+    public static boolean uncapMachineSpeeds() {
+        return SERVER_SPEC.isLoaded() && SERVER.uncapMachineSpeeds.get();
+    }
+
     public static final class Server {
         public final ModConfigSpec.IntValue tierMultiplier;
         public final ModConfigSpec.BooleanValue strictAttachment;
@@ -35,6 +40,7 @@ public final class RedlineConfig {
         public final ModConfigSpec.IntValue turbineOutputRpm;
         public final ModConfigSpec.IntValue turbineWaterPerTick;
         public final ModConfigSpec.IntValue beltMaxItemRpm;
+        public final ModConfigSpec.BooleanValue uncapMachineSpeeds;
 
         Server(ModConfigSpec.Builder b) {
             b.push("tiers");
@@ -54,6 +60,15 @@ public final class RedlineConfig {
                             "at most this fast (RPM-equivalent). Above 480 items move >1 block/tick and can skip funnels,",
                             "tunnels and belt processing, so that is the hard limit.")
                     .defineInRange("maxItemRpm", 256, 16, 480);
+            b.pop();
+
+            b.push("machines");
+            uncapMachineSpeeds = b
+                    .comment("Create's machines run at any network speed, but most stop working faster somewhere around",
+                            "250-512 RPM. If true, the press, deployer, mechanical crafter, mechanical arm, saw and crushing",
+                            "wheels keep speeding up until they finish a step every tick. Speeds below Create's limits are",
+                            "unaffected. Pistons, gantries and pulleys stay capped: faster contraptions clip through blocks.")
+                    .define("uncapSpeeds", false);
             b.pop();
 
             b.push("steamRedliner");

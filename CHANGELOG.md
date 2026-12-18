@@ -1,3 +1,9 @@
+## Unreleased
+- New server config option `machines.uncapSpeeds` (off by default). When it's on, the Mechanical Press, Deployer,
+  Mechanical Crafter, Mechanical Arm, Mechanical Saw and Crushing Wheels keep getting faster above Create's built-in
+  limits (about 250-512 RPM, 3,072 for the saw) until they finish one step every tick. Slower machines behave
+  exactly as before. Pistons, gantries and pulleys keep their limit, since faster contraptions clip through blocks.
+
 ## 0.1.4
 - Speedometers and stressometers now work with tiered parts. They attach to tiered cogs, shafts and gearboxes
   and no longer break past 256 RPM. The speedometer dial still tops out at 256 RPM (Create's scale); goggles

@@ -10,7 +10,13 @@
     "BeltBlockEntityMixin",
     "BeltBlockMixin",
     "BeltConnectorItemMixin",
-    "ShaftBlockMixin"
+    "ShaftBlockMixin",
+    "machine.ArmBlockEntityMixin",
+    "machine.CrushingWheelControllerBlockEntityMixin",
+    "machine.DeployerBlockEntityMixin",
+    "machine.MechanicalCrafterBlockEntityMixin",
+    "machine.PressingBehaviourMixin",
+    "machine.SawBlockEntityMixin"
   ],
   "client": [
     "client.RotatingInstanceMixin",
