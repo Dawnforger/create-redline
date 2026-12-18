@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.0
 - New server config option `machines.uncapSpeeds` (off by default). When it's on, the Mechanical Press, Deployer,
   Mechanical Crafter, Mechanical Arm, Mechanical Saw and Crushing Wheels keep getting faster above Create's built-in
   limits (about 250-512 RPM, 3,072 for the saw) until they finish one step every tick. Slower machines behave
